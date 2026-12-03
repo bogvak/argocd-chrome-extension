@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Argo CD extension: install dependencies",
+      "type": "npm",
+      "script": "ci",
+      "detail": "Install the exact development dependencies from package-lock.json.",
+      "problemMatcher": []
+    },
+    {
+      "label": "Argo CD extension: build for debugging",
+      "type": "npm",
+      "script": "build",
+      "detail": "Build dist/unpacked with source maps. Reload the extension and the Argo CD tab after rebuilding.",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Argo CD extension: run checks",
+      "type": "npm",
+      "script": "check",
+      "detail": "Run the regression tests and build the unpacked extension.",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Argo CD extension: package for Chrome Web Store",
+      "type": "npm",
+      "script": "package",
+      "detail": "Write and verify the versioned Chrome Web Store ZIP in dist.",
+      "problemMatcher": []
+    }
+  ]
+}

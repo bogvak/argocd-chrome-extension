@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "ArgoCD UI Enhancer",
-  "version": "0.3.1",
-  "description": "Filter ArgoCD resource tree by kind, keeping children of the selected kind. Add your own ArgoCD host from the toolbar popup.",
+  "version": "0.4.0",
+  "minimum_chrome_version": "102",
+  "description": "Filter Argo CD resource trees by kind while keeping descendants visible. Enable only on the hosts you choose.",
   "action": {
-    "default_popup": "popup.html",
+    "default_popup": "popup/index.html",
     "default_title": "ArgoCD UI Enhancer",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -20,11 +21,11 @@
     "128": "icons/icon128.png"
   },
   "background": {
-    "service_worker": "background.js",
+    "service_worker": "background/index.js",
     "type": "module"
   },
   "options_ui": {
-    "page": "options.html",
+    "page": "options/index.html",
     "open_in_tab": true
   },
   "permissions": ["storage", "scripting", "activeTab"],

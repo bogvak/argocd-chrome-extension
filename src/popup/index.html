@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArgoCD UI Enhancer</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <h1>ArgoCD UI Enhancer</h1>
+
+    <section id="currentSiteSection">
+      <p id="currentSiteLabel"></p>
+      <button id="enableCurrentBtn" type="button">Enable on this site</button>
+    </section>
+
+    <hr />
+
+    <section>
+      <label class="hint" for="hostInput">Add an Argo CD host</label>
+      <form class="row" id="hostForm">
+        <input id="hostInput" type="text" placeholder="argocd.example.com" required spellcheck="false" />
+        <button id="addBtn" type="submit">Add</button>
+      </form>
+      <p id="status" role="status" hidden></p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <hr />
+
+    <section>
+      <p class="hint">Enabled hosts</p>
+      <ul id="hostList"></ul>
+      <p id="emptyMsg" class="hint">None yet.</p>
+    </section>
+
+    <button id="openOptions" class="secondary" type="button">Options</button>
+    <script type="module" src="index.js"></script>
+  </body>
+</html>

@@ -101,3 +101,6 @@ p {
   cursor: pointer;
   user-select: none;
 }
+#settings-error {
+  color: #a52525;
+}

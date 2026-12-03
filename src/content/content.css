@@ -28,6 +28,7 @@
   background: #0d3a5c;
   color: #ffffff;
   cursor: grab;
+  touch-action: none;
   font-weight: 600;
   font-size: 11px;
   letter-spacing: 0.02em;
@@ -153,4 +154,15 @@
 .argocd-ext-kf__kind-remove:hover {
   background: #e2e5e9;
   color: #333;
+}
+
+.argocd-ext-hide-by-default-item > button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  width: 100%;
 }

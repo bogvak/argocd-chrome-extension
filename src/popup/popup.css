@@ -86,3 +86,14 @@ button.secondary:hover {
   padding: 2px 8px;
   font-size: 11px;
 }
+.row {
+  margin-top: 6px;
+}
+
+#status {
+  color: #155e42;
+}
+
+#openOptions {
+  margin-top: 10px;
+}

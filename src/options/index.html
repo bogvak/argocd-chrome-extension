@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ArgoCD UI Enhancer — Options</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <h1>ArgoCD UI Enhancer</h1>
+    <p id="settings-error" role="alert" hidden></p>
+    <h2>Hidden by default</h2>
+    <p>
+      Kinds listed here are hidden from the resource tree by default, on every ArgoCD
+      instance. Pick the kind explicitly from the widget's dropdown to view it anyway.
+    </p>
+
+    <form class="add-row" id="kind-form">
+      <input id="kind-input" type="text" aria-label="Resource kind to hide" placeholder="e.g. Secret" required />
+      <button type="submit">Add kind</button>
+    </form>
+
+    <ul id="kind-list"></ul>
+
+    <h2>ReplicaSets</h2>
+    <p>
+      Old, scaled-down ReplicaSets often have no descendants. To see all ReplicaSets,
+      add "ReplicaSet" as a custom kind and select it in the widget.
+    </p>
+    <label class="checkbox-row">
+      <input id="hide-childless-rs-checkbox" type="checkbox" />
+      Hide ReplicaSets with no descendants
+    </label>
+
+    <h2>Debugging</h2>
+    <p>Show resource-tree refresh and filtering diagnostics in the Argo CD tab’s console under <code>[argocd-ui-enhancer]</code>.</p>
+    <label class="checkbox-row">
+      <input id="debug-logging-checkbox" type="checkbox" />
+      Enable debug logging
+    </label>
+
+    <script type="module" src="index.js"></script>
+  </body>
+</html>
