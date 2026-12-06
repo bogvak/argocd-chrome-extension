@@ -5,7 +5,7 @@ import { readKinds } from "../shared/settings.js";
 
 const NativeEventSource = window.EventSource;
 const streams = new Set();
-let config = { enabled: false };
+let config;
 
 window.addEventListener("message", (event) => {
   if (event.source !== window || event.origin !== location.origin) return;
@@ -31,7 +31,7 @@ function observeStream(stream, refreshUrl) {
   const nativeClose = stream.close.bind(stream);
 
   function maybeRefresh() {
-    if (!config.enabled || stream.readyState !== NativeEventSource.OPEN || refreshed || latest) return;
+    if (!config?.enabled || stream.readyState !== NativeEventSource.OPEN || refreshed || latest) return;
     refreshed = true;
     // Some Argo CD versions wait for a reconcile before sending the first tree.
     fetch(refreshUrl, { credentials: "same-origin", redirect: "error", cache: "no-store" })
@@ -45,7 +45,7 @@ function observeStream(stream, refreshUrl) {
   }
 
   function filteredData(event) {
-    if (!config.enabled) return event.data;
+    if (!config?.enabled) return event.data;
     try {
       const payload = JSON.parse(event.data);
       const result = payload?.result;
@@ -68,7 +68,7 @@ function observeStream(stream, refreshUrl) {
 
   // Use native listener dispatch so once, removal, and onmessage behave normally.
   stream.addEventListener("message", (event) => {
-    if (!event.isTrusted) return;
+    if (!event.isTrusted || config?.enabled === false) return;
     latest = event;
     lastDelivered = filteredData(event);
     if (lastDelivered === event.data) return;
@@ -81,9 +81,9 @@ function observeStream(stream, refreshUrl) {
       maybeRefresh();
       if (!latest) return;
       const data = filteredData(latest);
-      if (data === lastDelivered) return;
-      lastDelivered = data;
-      dispatch(latest, data);
+      if (data !== lastDelivered) dispatch(latest, data);
+      lastDelivered = config.enabled ? data : undefined;
+      if (!config.enabled) latest = undefined;
     },
   };
   streams.add(handle);

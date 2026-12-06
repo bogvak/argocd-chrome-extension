@@ -4,6 +4,7 @@ import { createWidget, loadPreference } from "./widget.js";
 import { clearNodeMenu, trackNodeMenu, updateNodeMenu } from "./node-menu.js";
 
 const TREE_SELECTOR = ".application-resource-tree, .application-resource-tree__node";
+const APPLICATION_PATH = /\/applications\/[^/]+(?:\/[^/]+)?\/?$/;
 let enabled = false;
 let widget;
 let settings;
@@ -23,7 +24,7 @@ function postConfig() {
 }
 
 function updatePage() {
-  const treeVisible = enabled && document.querySelector(TREE_SELECTOR);
+  const treeVisible = enabled && APPLICATION_PATH.test(location.pathname) && document.querySelector(TREE_SELECTOR);
   if (treeVisible && !widget) {
     widget = createWidget(selection, postConfig);
     document.body.append(widget);

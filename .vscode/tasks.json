@@ -3,8 +3,10 @@
   "tasks": [
     {
       "label": "Argo CD extension: install dependencies",
-      "type": "npm",
-      "script": "ci",
+      "type": "shell",
+      "command": "npm",
+      "args": ["ci"],
+      "windows": { "command": "npm.cmd" },
       "detail": "Install the exact development dependencies from package-lock.json.",
       "problemMatcher": []
     },

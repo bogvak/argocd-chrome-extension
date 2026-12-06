@@ -9,7 +9,7 @@
     "build": "node tools/build.mjs",
     "test": "node --test",
     "check": "npm test && npm run build",
-    "package": "node tools/build.mjs --zip"
+    "package": "npm test && node tools/build.mjs --zip"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

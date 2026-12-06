@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { resolve, dirname } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { resolve, dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { unzipSync, zipSync } from "fflate";
+import { CONTENT_SCRIPTS } from "../src/background/registrations.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const outdir = resolve(root, "dist/unpacked");
+const packaging = process.argv.includes("--zip");
 const manifestBytes = await readFile(resolve(root, "assets/manifest.json"));
 const manifest = JSON.parse(manifestBytes);
 assert.equal(manifest.manifest_version, 3);
@@ -54,7 +56,7 @@ for (const [format, entryPoints] of [
     format,
     target: `chrome${manifest.minimum_chrome_version}`,
     outdir,
-    sourcemap: process.argv.includes("--zip") ? false : "inline",
+    sourcemap: !packaging && "inline",
     write: false,
   });
   for (const file of result.outputFiles) {
@@ -62,18 +64,25 @@ for (const [format, entryPoints] of [
   }
 }
 
-for (const path of [manifest.action.default_popup, manifest.options_ui.page, manifest.background.service_worker]) {
-  assert.ok(files.has(path), `Missing manifest resource ${path}`);
+const entryPages = [manifest.action.default_popup, manifest.options_ui.page];
+const resources = [
+  ...entryPages,
+  manifest.background.service_worker,
+  ...CONTENT_SCRIPTS.flatMap(({ js, css = [] }) => [...js, ...css]),
+];
+for (const path of resources) {
+  assert.ok(files.has(path), `Missing extension resource ${path}`);
 }
 
-for (const [path, contents] of files) {
-  const target = resolve(outdir, path);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, contents);
+for (const path of entryPages) {
+  const html = files.get(path).toString("utf8");
+  for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)) {
+    const asset = posix.join(posix.dirname(path), url);
+    assert.ok(files.has(asset), `Missing local asset ${url} referenced by ${path}`);
+  }
 }
-console.log(`Built ${files.size} files in ${outdir}`);
 
-if (process.argv.includes("--zip")) {
+if (packaging) {
   const payload = Object.fromEntries([...files].sort(([first], [second]) => first.localeCompare(second, "en")));
   const archive = zipSync(payload, { mtime: new Date(2000, 0, 1) });
   const entries = unzipSync(archive);
@@ -83,7 +92,15 @@ if (process.argv.includes("--zip")) {
   }
 
   const filename = resolve(root, `dist/argocd-ui-enhancer-${manifest.version}.zip`);
+  await mkdir(dirname(filename), { recursive: true });
   await writeFile(filename, archive);
   console.log(`Verified ${filename}`);
   console.log(`SHA-256 ${createHash("sha256").update(archive).digest("hex")}`);
+} else {
+  for (const [path, contents] of files) {
+    const target = resolve(outdir, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, contents);
+  }
+  console.log(`Built ${files.size} files in ${outdir}`);
 }

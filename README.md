@@ -1,39 +1,47 @@
 # ArgoCD UI Enhancer
 
-A Chrome extension that fixes small annoyances and adds missing functionality to the [ArgoCD](https://argo-cd.readthedocs.io/) web UI, without needing anything on the server side.
+A Chrome extension that makes the [Argo CD](https://argo-cd.readthedocs.io/) Application resource tree easier to scan.
 
-## Why
+- Filter by resource kind and keep its descendants. Selecting Deployment still shows its ReplicaSets and Pods.
+- Hide resource kinds by default from Options or a resource's menu. Temporarily reveal those kinds through the widget or select one explicitly.
+- Hide childless ReplicaSets by default. Change the preference in Options or add ReplicaSet as a custom kind and select it to see them all.
+- Add custom kinds and drag or collapse the widget. Chrome remembers those widget preferences per origin.
+- Enable the extension only on the HTTPS Argo CD hosts you choose.
 
-ArgoCD's Application tree view already has a "Kind" filter, but it's flat: filtering to `Deployment` also hides that Deployment's own ReplicaSets and Pods, since they don't match the selected kind either. The result is a tree that no longer looks like a tree.
+## Build and install locally
 
-This extension adds its own kind filter that understands the hierarchy: pick a kind, and everything of a different kind is hidden *except* the descendants of whatever you kept — so filtering to `Deployment` still shows its ReplicaSets and Pods, connector lines and all.
+Requires Node.js 22 or later, npm, and Chrome 102 or later.
 
-## Features
+```sh
+npm ci
+npm run build
+```
 
-- Floating, draggable "Kind filter" widget on the Application resource tree view, with a collapse toggle. Position and collapsed state are remembered per ArgoCD instance.
-- Kind filter for v1: `All`, `Deployment`, `Service`, `ConfigMap`, `StatefulSet` — keeping each kept resource's children (ReplicaSets, Pods, etc.) visible, including their connector lines. Need another kind? Add it yourself from the widget — custom kinds are remembered per ArgoCD instance.
-- Hide low-signal kinds (Secrets, Leases, whatever you rarely need) by default across every ArgoCD instance — specify the kind (e.g. `Secret`), not a specific object, and every resource of that kind is hidden. Manage the list from the extension's Options page, or click a node's own kebab menu and pick "Hide `<Kind>` by default". Need to peek at them just this once? Tick "Show hidden-by-default kinds" in the widget — it doesn't touch your saved list.
-- Works with any ArgoCD instance you choose — nothing is hardcoded. You opt in per host from the toolbar popup, and Chrome only ever grants the extension access to the hosts you explicitly add.
+1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+2. Select **Load unpacked** and choose `dist/unpacked` in this repository.
+3. Open an Argo CD tab and choose **Enable on this site** in the toolbar popup. You can also enter the hostname in the popup.
+4. Approve Chrome's site prompt, reload the Argo CD tab, and open an Application resource tree.
 
-## Installing (manual, for now)
+Moving an existing unpacked installation from the repository root to `dist/unpacked` creates a new Chrome extension ID. Disable your old copy, grant your sites in the new copy, and reapply global Options if needed. Per-origin widget preferences use the existing storage keys.
 
-This extension isn't on the Chrome Web Store yet (see below), so for now it's installed as an "unpacked" extension:
+## Develop and debug
 
-1. Download or clone this repository somewhere on your machine.
-2. Open `chrome://extensions` in Chrome.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the repository folder.
-5. Click the extension's icon in the toolbar, and either:
-   - click **Enable on this site** while on your ArgoCD instance, or
-   - type the host (e.g. `argocd.example.com`) and click **Add**.
-6. Chrome will ask you to confirm access to that host — approve it, then open (or reload) an Application's tree view. The "Kind filter" widget should appear.
+Run `npm run check` to execute the regression tests and build with source maps. VS Code provides install, debug build, check, and package tasks under **Terminal → Run Task**. The debug build is the default build task.
 
-You only need to grant access once per ArgoCD host. Remove access any time from the same popup.
+After editing, rebuild, click **Reload** on the extension's `chrome://extensions` card, and reload the Argo CD tab. Use the extension card's **service worker** link for registration errors, right-click the popup and select **Inspect** for popup errors, and open the Argo CD tab's DevTools for content script diagnostics. In Options, enable **Enable debug logging** to see messages tagged `[argocd-ui-enhancer]` in the Argo CD console.
 
-## Publishing
+## Build a Chrome Web Store package
 
-The author is currently working on getting this extension published to the official Chrome Web Store, so installation won't require Developer mode in the future. Until then, manual/unpacked installation above is the only way to use it.
+1. Set the release version in [assets/manifest.json](assets/manifest.json). For an existing listing, use a version higher than the last uploaded package.
+2. From the repository root, run these commands or the corresponding VS Code tasks.
 
-## Status
+   ```sh
+   npm ci
+   npm run package
+   ```
 
-Early days — single-select kind filter, no automated tests yet. See [LLM.md](LLM.md) if you're a contributor (human or AI) looking for the full technical background, the ArgoCD internals this relies on, and known limitations.
+3. Find the verified `dist/argocd-ui-enhancer-<version>.zip` printed by the command. The archive has `manifest.json` at its root.
+4. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Choose **Add new item** for a first upload or **Package** for an existing listing, then upload that ZIP.
+5. Complete the listing, privacy, distribution, and reviewer instructions before submitting. Use the [release checklist and listing copy](store/PUBLISHING.md).
+
+If you're extending the tree integration, see [LLM.md](LLM.md) for the architecture and known limitations.
